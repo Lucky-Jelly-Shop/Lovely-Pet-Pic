@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="上传宠物照片，选择喜欢的艺术风格，预览并收藏它的专属作品。">
+  <title>毛孩子画室 · Pawtrait Studio</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=transparent-1">
+  <style>
+    :root {
+      --paper: #f6f1e8;
+      --paper-deep: #eee5d8;
+      --card: #fffdf8;
+      --ink: #302b27;
+      --muted: #756c63;
+      --line: #d9cfc0;
+      --accent: #b95f43;
+      --accent-dark: #91452f;
+      --sage: #778675;
+      --blue: #93a8b3;
+      --serif: "Noto Serif SC", "Songti SC", SimSun, Georgia, serif;
+      --sans: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      --shadow: 0 18px 55px rgba(64, 45, 29, .09);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 4%, rgba(255,255,255,.75), transparent 28rem),
+        var(--paper);
+      font-family: var(--sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .23;
+      z-index: 20;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E");
+    }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    img { display: block; max-width: 100%; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .skip { position: fixed; left: 16px; top: -80px; z-index: 100; background: var(--ink); color: white; padding: 10px 16px; }
+    .skip:focus { top: 12px; }
+    .shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 92px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand-mark { width: 40px; height: 40px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font-family: var(--serif); font-weight: 700; font-size: 18px; letter-spacing: .12em; }
+    .brand-en { display: block; font-size: 9px; letter-spacing: .24em; color: var(--muted); margin-top: -3px; }
+    .nav { display: flex; align-items: center; gap: 30px; font-size: 14px; }
+    .nav a { text-decoration: none; position: relative; }
+    .nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -5px; height: 1px; background: var(--accent); transition: right .2s; }
+    .nav a:hover::after { right: 0; }
+    .nav .nav-cta { border: 1px solid var(--ink); padding: 8px 16px; border-radius: 99px; }
+    .nav .nav-cta::after { display: none; }
+    .hero { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 58px; padding: 72px 0 90px; min-height: 650px; }
+    .eyebrow { display: flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-dark); font-weight: 700; }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+    h1 { font-family: var(--serif); font-size: clamp(42px, 5vw, 68px); font-weight: 600; line-height: 1.24; letter-spacing: -.04em; margin: 24px 0; }
+    h1 em { display: block; font-family: Georgia, serif; font-weight: 400; color: var(--accent); font-size: .7em; letter-spacing: -.02em; margin-top: 9px; }
+    .hero-copy > p { max-width: 420px; color: var(--muted); font-size: 16px; margin: 0 0 32px; }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+    .button { border: 0; border-radius: 99px; min-height: 50px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; text-decoration: none; font-weight: 650; font-size: 14px; transition: transform .18s, background .18s, box-shadow .18s; }
+    [hidden] { display: none !important; }
+    .button:hover:not(:disabled) { transform: translateY(-2px); }
+    .button-primary { color: #fffaf4; background: var(--accent); box-shadow: 0 9px 20px rgba(185,95,67,.2); }
+    .button-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .button-secondary { background: transparent; border: 1px solid var(--line); }
+    .button:disabled { cursor: not-allowed; background: #d8d0c5; color: #887f75; box-shadow: none; }
+    .text-link { font-size: 13px; text-underline-offset: 5px; }
+    .hero-note { margin-top: 26px; display: flex; gap: 18px; color: var(--muted); font-size: 11px; }
+    .hero-note span { display: flex; align-items: center; gap: 6px; }
+    .hero-note svg { width: 14px; }
+    .collage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; padding: 18px 10px; }
+    .art-card { position: relative; margin: 0; min-width: 0; padding: 7px; background: #fffdf8; box-shadow: 0 12px 32px rgba(94,72,47,.15); border: 1px solid rgba(120,95,70,.14); transform: translateY(var(--offset, 0)) rotate(var(--tilt, 0deg)); }
+    .art-card img { width: 100%; aspect-ratio: 5 / 6; object-fit: cover; object-position: 50% 40%; background: #f7f1e6; }
+    .art-card.art-full img { object-fit: contain; }
+    .art-card figcaption { padding: 8px 2px 3px; color: var(--muted); font-family: var(--serif); font-size: clamp(11px, 1.2vw, 14px); line-height: 1.25; }
+    .sample-price { display: inline-block; width: fit-content; white-space: nowrap; margin-top: 7px; padding: 3px 7px; border-radius: 6px; background: #f7e9df; color: var(--accent-dark); font: 650 12px/1.2 system-ui, sans-serif; }
+    .sample-price[hidden], .sample-original[hidden], .petbot-option[hidden] { display: none; }
+    .sample-original { display: inline-block; white-space: nowrap; margin: 7px 6px 0 0; color: var(--muted); font-size: 11px; text-decoration: line-through; }
+    .petbot-option { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+    .petbot-option select { margin-left: 8px; color: var(--ink); border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 6px 10px; font: inherit; }
+    .style-option[data-transparent] .style-image-button { background: conic-gradient(#ede6db 25%, #f9f5ed 0 50%, #ede6db 0 75%, #f9f5ed 0) 0 0 / 18px 18px; }
+    .art-card .sample-price:not([hidden]) { display: table; }
+    .art-card:nth-child(1) { --tilt: -5deg; --offset: 9px; }
+    .art-card:nth-child(2) { --tilt: 2deg; --offset: -6px; }
+    .art-card:nth-child(3) { --tilt: 5deg; --offset: 7px; }
+    .art-card:nth-child(4) { --tilt: 3deg; --offset: 3px; }
+    .art-card:nth-child(5) { --tilt: -3deg; --offset: 8px; }
+    .art-card:nth-child(6) { --tilt: 3deg; --offset: -3px; }
+    .tape { position: absolute; width: 34%; height: 16px; background: rgba(211,194,158,.65); top: -8px; left: 33%; transform: rotate(-3deg); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+    .section-heading h2 { font-family: var(--serif); font-size: clamp(28px, 3.5vw, 40px); font-weight: 600; line-height: 1.3; margin: 8px 0 0; }
+    .section-heading p { color: var(--muted); max-width: 390px; margin: 0; font-size: 13px; }
+    .section-index { font-family: Georgia, serif; color: var(--accent); font-size: 13px; letter-spacing: .15em; }
+    .studio-section { padding: 10px 0 90px; scroll-margin-top: 24px; }
+    .studio { background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
+    .studio-top { padding: 18px 28px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .demo-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--accent-dark); background: #f7e9df; border-radius: 99px; padding: 5px 11px; }
+    .demo-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .steps { display: flex; gap: 22px; font-size: 11px; color: var(--muted); }
+    .steps b { color: var(--ink); font-family: Georgia, serif; font-weight: 400; margin-right: 5px; }
+    .studio-body { padding: 30px; }
+    .input-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 26px; }
+    .field-label { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 650; margin-bottom: 10px; }
+    .optional { color: var(--muted); font-weight: 400; font-size: 11px; }
+    .dropzone { position: relative; min-height: 254px; border: 1px dashed #b9aa98; border-radius: var(--radius); background: #faf7f0; display: grid; place-items: center; text-align: center; padding: 24px; transition: border-color .2s, background .2s; overflow: hidden; }
+    .dropzone.is-dragging { border-color: var(--accent); background: #fbf0e7; }
+    .dropzone.has-error { border-color: #a83e35; }
+    .dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .upload-empty { pointer-events: none; }
+    .upload-icon { width: 52px; height: 52px; margin: 0 auto 14px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--accent); background: white; }
+    .upload-icon svg { width: 23px; }
+    .upload-empty strong { display: block; font-family: var(--serif); font-size: 18px; }
+    .upload-empty p { color: var(--muted); font-size: 12px; margin: 7px 0 0; }
+    .upload-preview { display: none; position: absolute; inset: 0; background: #eee7dc; }
+    .dropzone.has-image .upload-preview { display: block; }
+    .dropzone.has-image .upload-empty { visibility: hidden; }
+    .upload-preview img { width: 100%; height: 100%; object-fit: contain; }
+    .preview-toolbar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+    .preview-toolbar span { background: rgba(48,43,39,.78); color: white; border-radius: 99px; padding: 5px 11px; font-size: 10px; max-width: 65%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preview-actions { display: flex; gap: 7px; pointer-events: auto; }
+    .icon-button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--card); cursor: pointer; display: grid; place-items: center; box-shadow: 0 3px 12px rgba(0,0,0,.12); }
+    .icon-button svg { width: 15px; }
+    .error-text { display: none; color: #963c33; font-size: 12px; margin: 8px 0 0; }
+    .error-text.visible { display: block; }
+    .details-panel { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; background: #fcf9f3; }
+    .details-panel h3 { font-family: var(--serif); margin: 0 0 8px; font-size: 20px; }
+    .details-panel > p { font-size: 12px; color: var(--muted); margin: 0 0 25px; }
+    .name-input { width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 10px; background: white; padding: 0 14px; color: var(--ink); }
+    .name-input::placeholder { color: #a69b90; }
+    .input-meta { text-align: right; color: var(--muted); font-size: 10px; margin-top: 5px; }
+    .privacy-note { display: flex; gap: 10px; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 18px; color: var(--muted); font-size: 11px; }
+    .privacy-note svg { flex: 0 0 17px; width: 17px; margin-top: 2px; color: var(--sage); }
+    .style-picker { margin-top: 30px; scroll-margin-top: 24px; }
+    .collection-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+    .collection-tab { border: 1px solid var(--line); border-radius: 100px; padding: 8px 14px; background: var(--card); color: var(--ink); font-size: 13px; cursor: pointer; }
+    .collection-tab:hover { border-color: var(--accent); }
+    .collection-tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fffaf3; }
+    .collection-tab:focus-visible, .style-card:focus-visible, .style-credit a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .photo-angle-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+    .photo-angle-note[hidden] { display: none; }
+    .photo-angle-note button { border: 0; padding: 4px 0; background: none; color: var(--accent-dark); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .style-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+    .style-option { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 13px; background: #fbf8f2; }
+    .style-option:hover { border-color: var(--accent); }
+    .style-option:has(.style-card[aria-pressed="true"]) { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(185,95,67,.25); }
+    .style-card { position: relative; flex: 1; display: flex; flex-direction: column; width: 100%; text-align: left; border: 0; background: transparent; padding: 0; border-radius: 12px; overflow: hidden; cursor: pointer; }
+    .style-card.sample-only { cursor: default; }
+    .style-image-button { position: relative; display: block; width: 100%; border: 0; padding: 0; border-radius: 12px 12px 0 0; overflow: hidden; background: var(--paper-deep); cursor: zoom-in; }
+    .style-image-button img { width: 100%; height: 150px; object-fit: contain; }
+    .style-preview-hint { position: absolute; bottom: 7px; right: 7px; padding: 3px 8px; border-radius: 99px; background: rgba(255,253,248,.9); color: var(--ink); font-size: 10px; }
+    .style-card-content { display: block; padding: 12px 13px 14px; }
+    .style-card strong { display: block; font-family: var(--serif); font-size: 15px; margin: 2px 0; }
+    .style-card small { display: block; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .style-credit { padding: 0 13px 12px; color: var(--muted); font-size: 11px; }
+    .style-credit a { color: var(--accent-dark); text-decoration: underline; text-underline-offset: 3px; }
+    .style-check { display: none; position: absolute; top: 9px; right: 9px; width: 25px; height: 25px; border-radius: 50%; background: var(--accent); color: white; place-items: center; pointer-events: none; }
+    .style-check svg { width: 13px; }
+    .style-option:has(.style-card[aria-pressed="true"]) .style-check { display: grid; }
+    .generate-bar { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 22px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .selection-summary { font-size: 12px; color: var(--muted); }
+    .selection-summary strong { color: var(--ink); }
+    .generate-button { min-width: 185px; }
+    .generate-button svg { width: 17px; }
+    .result-section { padding: 0 0 90px; scroll-margin-top: 24px; }
+    .result-empty { border: 1px dashed var(--line); border-radius: 20px; text-align: center; padding: 48px 24px; color: var(--muted); }
+    .result-empty svg { width: 34px; margin-bottom: 10px; color: #a99b8d; }
+    .result-empty p { margin: 0; font-size: 13px; }
+    .result-empty .button { margin-top: 18px; }
+    .processing { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 30px; grid-template-columns: 1fr 1fr; gap: 30px; }
+    .processing.visible { display: grid; }
+    .skeleton { background: linear-gradient(100deg, #eee7dc 20%, #f8f4ed 45%, #eee7dc 70%); background-size: 220% 100%; animation: shimmer 1.4s infinite; border-radius: 12px; }
+    .processing-visual { aspect-ratio: 1; }
+    .processing-copy { align-self: center; }
+    .processing-copy h3 { font-family: var(--serif); font-size: 26px; margin: 0 0 8px; }
+    .processing-copy p { color: var(--muted); font-size: 13px; }
+    .processing-line { height: 9px; margin-top: 12px; }
+    .processing-line.short { width: 65%; }
+    @keyframes shimmer { to { background-position-x: -220%; } }
+    .result-card { display: none; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); }
+    .result-card.visible { display: grid; }
+    .result-art { background: #eae2d6; min-height: 480px; position: relative; padding: 28px; display: grid; place-items: center; }
+    .result-art > img { max-height: 600px; width: 100%; height: 100%; object-fit: contain; }
+    .result-stamp { position: absolute; top: 18px; left: 18px; background: rgba(255,253,248,.92); border: 1px solid var(--line); padding: 5px 10px; border-radius: 99px; font-size: 10px; color: var(--accent-dark); }
+    .result-info { padding: 32px; display: flex; flex-direction: column; }
+    .result-info h3 { font-family: var(--serif); font-size: 29px; line-height: 1.35; margin: 10px 0 8px; }
+    .result-info > p { color: var(--muted); font-size: 12px; margin: 0; }
+    .original-compare { display: flex; align-items: center; gap: 12px; border-block: 1px solid var(--line); padding: 18px 0; margin: 22px 0; }
+    .original-compare img { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; }
+    .original-compare strong { display: block; font-size: 12px; }
+    .original-compare span { color: var(--muted); font-size: 10px; }
+    .result-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 11px; margin-bottom: 24px; }
+    .result-meta dt { color: var(--muted); }
+    .result-meta dd { margin: 2px 0 0; font-weight: 650; }
+    .result-actions { margin-top: auto; display: grid; gap: 10px; }
+    .result-actions .button { width: 100%; }
+    .pay-note { text-align: center; color: var(--muted); font-size: 10px; margin: 0; }
+    .secondary-actions { display: flex; justify-content: center; gap: 18px; margin-top: 12px; }
+    .secondary-actions button { border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; color: var(--muted); font-size: 11px; padding: 4px; }
+    .process-section { background: #e9e2d6; padding: 70px 0; scroll-margin-top: 20px; }
+    .process-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+    .process-card { border-top: 1px solid #b8aa98; padding-top: 20px; }
+    .process-card .big-no { font-family: Georgia, serif; color: var(--accent); font-size: 36px; font-style: italic; }
+    .process-card h3 { font-family: var(--serif); font-size: 20px; margin: 12px 0 8px; }
+    .process-card p { color: var(--muted); font-size: 12px; margin: 0; }
+    .faq-section { padding: 70px 0; display: grid; grid-template-columns: .7fr 1.3fr; gap: 70px; }
+    .faq-section h2 { font-family: var(--serif); font-size: 34px; margin: 0; }
+    details { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; padding: 18px 0; font-weight: 650; font-size: 14px; }
+    details p { color: var(--muted); font-size: 12px; margin: 0; padding: 0 20px 18px 0; }
+    footer { border-top: 1px solid var(--line); padding: 25px 0 34px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 10px; letter-spacing: .05em; }
+    .checkout { width: min(460px, calc(100% - 28px)); border: 1px solid var(--line); border-radius: 22px; padding: 0; background: var(--card); color: var(--ink); box-shadow: 0 30px 100px rgba(40,30,20,.25); }
+    .checkout::backdrop { background: rgba(40,34,29,.48); backdrop-filter: blur(5px); }
+    .checkout-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 24px; border-bottom: 1px solid var(--line); }
+    .checkout-head h3 { font-family: var(--serif); font-size: 23px; margin: 0; }
+    .checkout-body { padding: 24px; }
+    .checkout-product { display: flex; gap: 14px; align-items: center; }
+    .checkout-product img { width: 66px; height: 66px; border-radius: 10px; object-fit: cover; }
+    .checkout-product strong { display: block; font-size: 14px; }
+    .checkout-product span { color: var(--muted); font-size: 11px; }
+    .checkout-price { display: flex; justify-content: space-between; align-items: baseline; border-block: 1px solid var(--line); padding: 18px 0; margin: 20px 0; }
+    .checkout-price span { color: var(--muted); font-size: 12px; }
+    .checkout-price strong { font-family: Georgia, serif; font-size: 30px; color: var(--accent-dark); }
+    .pay-method { display: flex; align-items: center; gap: 12px; border: 1px solid var(--accent); background: #fbf1e9; padding: 14px; border-radius: 12px; }
+    .alipay-mark { width: 32px; height: 32px; border-radius: 8px; background: #1677ff; color: white; display: grid; place-items: center; font-family: var(--serif); font-size: 20px; font-weight: 700; }
+    .pay-method strong { font-size: 13px; }
+    .pay-method small { display: block; color: var(--muted); font-size: 10px; }
+    .pay-radio { margin-left: auto; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); box-shadow: inset 0 0 0 5px white; border: 1px solid var(--accent); }
+    .checkout-warning { color: var(--muted); font-size: 10px; margin: 16px 0; text-align: center; }
+    .checkout-body .button { width: 100%; }
+    .toast { position: fixed; z-index: 50; left: 50%; bottom: 28px; transform: translate(-50%, 20px); max-width: calc(100% - 32px); background: var(--ink); color: #fffaf4; border-radius: 99px; padding: 11px 20px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+    [data-preview-image] { cursor: zoom-in; }
+    [data-preview-image]:focus-visible, .style-image-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .image-viewer { width: min(1100px, calc(100vw - 28px)); max-width: none; max-height: calc(100dvh - 28px); padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+    .image-viewer::backdrop { background: rgba(26,23,21,.8); }
+    .image-viewer-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    .image-viewer-head h3 { margin: 0; font-family: var(--serif); font-size: 19px; }
+    .image-viewer-head button { flex-shrink: 0; }
+    .image-viewer-media { display: grid; place-items: center; min-height: 100px; }
+    .image-viewer canvas { display: block; max-width: 100%; max-height: calc(100dvh - 155px); width: auto; height: auto; object-fit: contain; }
+    .image-viewer canvas[hidden], .image-viewer p[hidden] { display: none; }
+    .image-viewer p { color: var(--muted); text-align: center; font-size: 13px; }
+    @media (max-width: 900px) {
+      .hero { gap: 25px; grid-template-columns: 1fr 1fr; }
+      .collage { gap: 16px 10px; }
+      .art-card { padding: 5px; }
+      .style-grid { grid-template-columns: repeat(3, 1fr); }
+      .input-grid { grid-template-columns: 1fr; }
+      .result-card.visible { grid-template-columns: 1fr; }
+      .result-art { min-height: 360px; }
+    }
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 28px, 520px); }
+      .topbar { min-height: 74px; }
+      .brand-name { font-size: 15px; }
+      .brand-en { font-size: 7px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .nav { gap: 14px; font-size: 12px; }
+      .nav a:first-child { display: none; }
+      .nav .nav-cta { padding: 6px 12px; }
+      .hero { grid-template-columns: 1fr; padding: 44px 0 58px; gap: 32px; }
+      h1 { font-size: 42px; }
+      .hero-copy > p { font-size: 14px; }
+      .hero-note { gap: 12px; flex-wrap: wrap; }
+      .collage { padding: 10px 6px; gap: 14px 9px; }
+      .art-card { padding: 4px; }
+      .art-card figcaption { padding: 6px 1px 3px; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 10px; }
+      .studio-section, .result-section { padding-bottom: 58px; }
+      .studio-top { padding: 14px 16px; }
+      .steps { display: none; }
+      .studio-body { padding: 16px; }
+      .dropzone { min-height: 230px; }
+      .details-panel { padding: 19px; }
+      .style-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .style-image-button img { height: 135px; }
+      .style-card-content { padding: 10px; }
+      .generate-bar { align-items: stretch; flex-direction: column; }
+      .generate-button { width: 100%; }
+      .processing.visible { grid-template-columns: 1fr; padding: 18px; }
+      .processing-visual { aspect-ratio: 1.4; }
+      .result-art { min-height: 300px; padding: 18px; }
+      .result-info { padding: 23px; }
+      .process-section { padding: 50px 0; }
+      .process-grid { grid-template-columns: 1fr; gap: 26px; }
+      .faq-section { grid-template-columns: 1fr; gap: 20px; padding: 50px 0; }
+      .footer-inner { flex-direction: column; gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="shell topbar">
+    <a class="brand" href="#top" aria-label="毛孩子画室首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 17c-3 2-4 7 0 9 3 1 5-1 7-1s4 2 7 1c4-2 3-7 0-9-2-2-4-4-7-4s-5 2-7 4Z"/><path d="M7 13c-2 0-3-2-2-4s2-3 4-2 2 3 1 4-2 2-3 2Zm18 0c2 0 3-2 2-4s-2-3-4-2-2 3-1 4 2 2 3 2ZM13 8c-2 0-3-2-2-4s3-2 4 0 1 4-1 4h-1Zm6 0c2 0 3-2 2-4s-3-2-4 0-1 4 1 4h1Z"/></svg>
+      </span>
+      <span><span class="brand-name">毛孩子画室</span><span class="brand-en">PAWTRAIT STUDIO</span></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#styles">风格</a>
+      <a href="#how">如何工作</a>
+      <a class="nav-cta" href="#studio">开始创作</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="shell hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow">A little portrait of your little one</div>
+        <h1 id="hero-title">它不只可爱，<br>也值得被认真画下。<em>Every pet is a masterpiece.</em></h1>
+        <p>上传一张它的照片，从淡彩水墨到厚涂油画，挑一种喜欢的风格，把日常里那个小家伙，变成一幅可以收藏的作品。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#studio">上传照片，开始创作
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+          </a>
+          <a class="text-link" href="#styles">浏览系列与搭配</a>
+        </div>
+        <div class="hero-note">
+          <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M10 2 4 4v5c0 4 2 7 6 9 4-2 6-5 6-9V4l-6-2Z"/><path d="m7 10 2 2 4-4"/></svg>照片仅在本地预览</span>
+          <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg>三分钟完成创作</span>
+        </div>
+      </div>
+      <div class="collage" role="group" aria-label="六张宠物艺术样图">
+        <figure class="art-card art-full"><span class="tape" aria-hidden="true"></span><img src="images/style-samples/stamp.webp" alt="金色花枝下的边牧，带邮票齿边"><figcaption>金箔邮票水彩<span class="sample-price" data-sample-price="stamp" hidden></span></figcaption></figure>
+        <figure class="art-card"><img src="images/style-samples/masterpiece-mona.webp?v=20261128-prompt-refresh" alt="披深色头纱、交叠双爪的边牧"><figcaption>蒙娜丽莎<span class="sample-price" data-sample-price="masterpiece-mona" hidden></span></figcaption></figure>
+        <figure class="art-card art-full"><img src="images/style-samples/vectorjade.webp" alt="用青绿与白色色块绘制的边牧侧脸"><figcaption>玉绿石墨矢量<span class="sample-price" data-sample-price="vectorjade" hidden></span></figcaption></figure>
+        <figure class="art-card"><img src="images/style-samples/oil.webp" alt="用厚重油彩画出的户外边牧肖像"><figcaption>厚涂油画<span class="sample-price" data-sample-price="oil" hidden></span></figcaption></figure>
+        <figure class="art-card art-full"><img src="images/style-samples/comic.webp" alt="边牧和橙色球的四格故事"><figcaption>暖心四格<span class="sample-price" data-sample-price="comic" hidden></span></figcaption></figure>
+        <figure class="art-card"><img src="images/style-samples/masterpiece-pearl.webp" alt="裹蓝黄头巾、戴珍珠耳环的边牧"><figcaption>戴珍珠耳环的少女<span class="sample-price" data-sample-price="masterpiece-pearl" hidden></span></figcaption></figure>
+      </div>
+    </section>
+
+    <section class="shell studio-section" id="studio" aria-labelledby="studio-title">
+      <div class="section-heading">
+        <div><span class="section-index">01 / CREATE</span><h2 id="studio-title">今天，想画哪一位小家伙？</h2></div>
+        <p>选一张五官清晰、耳朵完整的照片。先上传，再挑风格，剩下的交给画室。</p>
+      </div>
+      <div class="studio">
+        <div class="studio-top">
+          <span class="demo-badge" id="paymentBadge">支付宝</span>
+          <div class="steps" aria-label="创作步骤"><span><b>01</b>上传照片</span><span><b>02</b>选择风格</span><span><b>03</b>生成作品</span></div>
+        </div>
+        <div class="studio-body">
+          <div class="input-grid">
+            <div>
+              <label class="field-label" for="photoInput">宠物照片 <span class="optional">JPEG / PNG / WebP，不超过 10MB</span></label>
+              <div class="dropzone" id="dropzone">
+                <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="uploadHelp uploadError">
+                <div class="upload-empty" id="uploadHelp">
+                  <span class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 14v5h14v-5"/></svg></span>
+                  <strong>把它的照片放在这里</strong>
+                  <p>点击选择，或拖拽图片到此处</p>
+                </div>
+                <div class="upload-preview">
+                  <img id="photoPreview" alt="已上传的宠物照片预览">
+                  <div class="preview-toolbar">
+                    <span id="fileName"></span>
+                    <div class="preview-actions">
+                      <button class="icon-button" id="replacePhoto" type="button" aria-label="更换照片" title="更换照片"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 7a6 6 0 1 0 0 6M15 3v4h-4"/></svg></button>
+                      <button class="icon-button" id="removePhoto" type="button" aria-label="删除照片" title="删除照片"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="error-text" id="uploadError" role="alert"></p>
+            </div>
+            <div class="details-panel">
+              <h3>先认识一下它</h3>
+              <p>名字会出现在作品说明里。不填也没关系，我们就叫它「小家伙」。</p>
+              <label class="field-label" for="petName">它的名字 <span class="optional">选填</span></label>
+              <input class="name-input" id="petName" type="text" maxlength="12" placeholder="比如：糯米" autocomplete="off">
+              <div class="input-meta"><span id="nameCount">0</span> / 12</div>
+              <div class="privacy-note">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2"/></svg>
+                <span>生成前，照片会先交给内容安全服务审核。通过后由画室保存并交给火山方舟绘制。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="style-picker" id="styles">
+            <div class="field-label">选择系列与搭配 <span class="optional" id="styleHint">尚未选择</span></div>
+            <div class="collection-tabs" id="styleCollections" role="group" aria-label="选择风格系列"></div>
+            <p class="petbot-option" id="petBotPromotion" hidden></p>
+            <div class="style-grid" id="styleGrid" aria-label="艺术风格"></div>
+            <div class="petbot-option" id="petBotPaletteRow" hidden>
+              <label for="petBotPalette">配色</label><select id="petBotPalette"><option value="original">保留原色</option></select>
+              <input type="color" id="petBotColor" value="#85769B" aria-label="PetBot 自定义主色" hidden>
+            </div>
+            <div class="photo-angle-note" id="photoAngleNote" hidden>
+              <span id="photoAngleText" aria-live="polite"></span>
+              <button id="replaceAnglePhoto" type="button">上传合适角度的照片</button>
+            </div>
+          </div>
+
+          <div class="generate-bar">
+            <div class="selection-summary" id="selectionSummary" aria-live="polite">请先上传照片，并选择一种风格</div>
+            <button class="button button-primary generate-button" id="generateBtn" type="button" disabled>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m10 2 1.6 4.4L16 8l-4.4 1.6L10 14l-1.6-4.4L4 8l4.4-1.6L10 2Zm5 11 .8 2.2L18 16l-2.2.8L15 19l-.8-2.2L12 16l2.2-.8L15 13Z"/></svg>
+              生成我的作品
+            </button>
+          </div>
+          <div class="photo-angle-note" id="generationNotice" hidden>
+            <span id="generationNoticeText" role="status"></span>
+            <button id="refreshGeneration" type="button">重新检查</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell result-section" id="result" aria-labelledby="result-title">
+      <div class="section-heading">
+        <div><span class="section-index">02 / YOUR ARTWORK</span><h2 id="result-title">作品预览</h2></div>
+        <p>免费额度内可以先预览，再购买高清图。用完额度后，可以为下一幅作品付费生成。</p>
+      </div>
+      <div class="result-empty" id="resultEmpty">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="2"/><circle cx="14" cy="14" r="3"/><path d="m7 31 9-9 6 6 4-4 7 7"/></svg>
+        <p>完成上面的两步，你的作品会在这里出现。</p>
+        <button class="button button-primary" id="buyGeneration" type="button" hidden>付费生成（沙箱）</button>
+      </div>
+      <div class="processing" id="processing" role="status" aria-live="polite">
+        <div class="skeleton processing-visual"></div>
+        <div class="processing-copy"><h3 id="processingTitle">正在绘制你的作品</h3><p id="processingDetail">正在根据照片和所选风格生成，通常需要一些时间。请保持页面打开。</p><div class="skeleton processing-line"></div><div class="skeleton processing-line"></div><div class="skeleton processing-line short"></div></div>
+      </div>
+      <div class="result-card" id="resultCard">
+        <div class="result-art"><span class="result-stamp" id="resultStamp">正式作品 · 受限预览</span><img id="resultImage" alt="根据上传照片生成的作品预览"></div>
+        <div class="result-info">
+          <span class="eyebrow">Fresh from the studio</span>
+          <h3 id="resultName">小家伙的艺术肖像</h3>
+          <p id="resultDescription"></p>
+          <div class="original-compare"><img id="originalThumb" alt="你上传的原始宠物照片"><div><strong>以这张照片为身份依据</strong><span>左侧是已经生成并保存的作品预览</span></div></div>
+          <dl class="result-meta"><div><dt>艺术风格</dt><dd id="resultStyle"></dd></div><div><dt>当前内容</dt><dd id="resultKind">付款前预览</dd></div></dl>
+          <div class="result-actions">
+            <a class="button button-secondary" id="downloadSample" hidden>下载高清作品</a>
+            <button class="button button-primary" id="payButton" type="button" disabled>请先生成作品</button>
+            <p class="pay-note" id="paymentNote">生成后可购买高清作品。</p>
+          </div>
+          <div class="secondary-actions"><button id="changeStyle" type="button">重新选风格</button><button id="startAgain" type="button">再做一张</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="process-section" id="how" aria-labelledby="how-title">
+      <div class="shell">
+        <div class="section-heading"><div><span class="section-index">03 / HOW IT WORKS</span><h2 id="how-title">认真生成，也认真交付</h2></div></div>
+        <div class="process-grid">
+          <article class="process-card"><span class="big-no">01</span><h3>照片是唯一的身份依据</h3><p>保留物种、毛色分布、脸部斑纹、眼睛颜色与耳形。风格可以改变，它仍然要是你的那一位。</p></article>
+          <article class="process-card"><span class="big-no">02</span><h3>图像与文字分开处理</h3><p>模型负责画面，代码负责名字、标题和版式。减少错字与文字漂移，让每张作品都清楚可读。</p></article>
+          <article class="process-card"><span class="big-no">03</span><h3>免费预览与付费生成</h3><p>用免费额度先看预览，满意后购买高清图。额度用完后，每幅作品可以单独付款生成。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell faq-section" aria-labelledby="faq-title">
+      <div><span class="section-index">A FEW NOTES</span><h2 id="faq-title">在开始之前</h2></div>
+      <div>
+        <details><summary>这个页面会真的生成我的宠物图片吗？</summary><p>配置绘图服务后会根据你上传的照片生成新作品。绘图服务未配置时会明确提示，不会把风格样图冒充你的作品。</p></details>
+        <details><summary>我的照片会被上传吗？</summary><p>选图时只在浏览器预览。点击生成后，照片会上传到画室服务端做内容审核，通过后才发送给豆包绘图。</p></details>
+        <details><summary>什么样的照片效果更好？</summary><p>建议使用光线均匀、五官清晰、双耳完整入镜的照片。避免严重背光、遮挡面部和过度模糊，单一宠物主体更容易保持稳定。</p></details>
+        <details><summary>如何购买高清图？</summary><p id="paymentFaq">已生成的作品可购买高清图。免费额度用完后，付费生成已包含高清下载。</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="shell footer-inner"><span>毛孩子画室 · PAWTRAIT STUDIO</span><span>风格展示图为样图</span></div></footer>
+  <dialog class="checkout" id="checkout" aria-labelledby="checkoutTitle">
+    <div class="checkout-head"><h3 id="checkoutTitle">确认订单</h3><button class="icon-button" id="closeCheckout" type="button" aria-label="关闭订单"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
+    <div class="checkout-body">
+      <div class="checkout-product"><img id="checkoutImage" alt="订单对应的图片"><div><strong id="checkoutName">宠物艺术肖像</strong><span id="checkoutDescription">同一张高清作品</span></div></div>
+      <div class="checkout-price"><span id="checkoutPriceLabel">订单金额</span><strong id="checkoutPrice"></strong></div>
+      <div class="pay-method"><span class="alipay-mark" aria-hidden="true">支</span><div><strong>支付宝</strong><small>AIPay · AI 网页应用收款</small></div><span class="pay-radio" aria-hidden="true"></span></div>
+      <p class="checkout-warning" id="checkoutWarning"></p>
+      <button class="button button-primary" id="demoOrder" type="button">去付款</button>
+    </div>
+  </dialog>
+  <dialog class="image-viewer" id="imageViewer" aria-labelledby="imageViewerTitle">
+    <div class="image-viewer-head"><h3 id="imageViewerTitle">图片预览</h3><button class="icon-button" id="closeImageViewer" type="button" aria-label="关闭大图">✕</button></div>
+    <div class="image-viewer-media"><p id="imageViewerStatus" role="status">正在加载图片…</p><canvas id="imageViewerCanvas" role="img" aria-label="带毛孩子画室水印的大图预览" hidden></canvas></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="masterpieces.js"></script>
+  <script>
+    const petBotLooks = [
+      ['original', '原色特写', '保留毛色分区，突出宽额与耳形'],
+      ['tilt', '歪头特写', '倾斜近景，保留耳位与脸颊轮廓'],
+      ['front', '正面头像', '正对镜头，保留个体斑纹和不对称'],
+    ];
+    const petBotStyles = petBotLooks.flatMap(([id, name, desc]) =>
+      ['dark', 'transparent'].map(background => ({
+        id: `petbot-${id}-${background}`,
+        name: name + (background === 'dark' ? ' · 炭黑底' : ' · 透明底'),
+        desc, photoAngle: 'front', transparent: background === 'transparent',
+        sampleVersion: background === 'dark' ? '20261204-calico' : undefined,
+        result: background === 'dark' ? '把熟悉的毛色和耳形做成圆润的 Bot 头像。' : '把熟悉的毛色和耳形做成 Bot 头像，高清 PNG 保留透明背景。',
+      }))
+    );
+    const petBotIds = new Set(petBotStyles.map(style => style.id));
+    const styles = [
+      ...petBotStyles,
+      { id: 'ink', name: '淡彩水墨', desc: '轻薄墨色与铅笔线，安静耐看', result: '把熟悉的神态留在宣纸的留白里，像一幅温柔的手绘小品。' },
+      { id: 'inksketch', name: '水墨写意写生', desc: '干墨勾形、湿笔填染，纸白透气', result: '用干墨定形与湿色晕染，留下它的姿态、神情和呼吸般的纸白。', sampleVersion: '20261128-simple-ears' },
+      { id: 'doodle', name: '手绘涂鸦', desc: '松动线稿与涂鸦色块，鲜活有趣', result: '用轻松的线条抓住它最有表情的瞬间，适合头像与分享卡。' },
+      { id: 'ribbon', name: '流动彩带', desc: '上半原图，下半流线叠印，3:4 海报', result: '保留它原本的姿态与神情，再用弧带和叠印提炼独特轮廓。', sampleVersion: '20261128-prompt-refresh' },
+      { id: 'oil', name: '厚涂油画', desc: '浓郁笔触与旅行光景，像一张明信片', result: '用有厚度的颜料和明亮的远景，为它的日常留一张艺术明信片。' },
+      { id: 'comic', name: '暖心四格', desc: '用四个小格子，讲一件它的小事', result: '一个道具、一点混乱和一个得意结尾，把它的小故事画成四格。' },
+      { id: 'watercolor', name: '花园水彩', desc: '花枝、留白与透明水彩，柔软童话感', result: '用花枝与水彩衬托它原本的姿态，留住一个轻盈、明亮的瞬间。' },
+      { id: 'guide', name: '证件照图鉴', desc: '正经图鉴版式，记录不太正经的它', result: '用整齐的图鉴版式，记录它的表情和独特轮廓。' },
+      { id: 'stamp', name: '金箔邮票水彩', desc: '齿孔边框、透明水彩与点状金箔', result: '把它的肖像做成一枚收藏式水彩邮票。' },
+      { id: 'vector', name: '扁平矢量肖像', desc: '用干净色块和负空间描摹五官', result: '用清晰的平面色块保留它的神态和轮廓。' },
+      { id: 'pencil', name: '复古彩铅', desc: '叠色排线、暖纸颗粒与低饱和光影', result: '用细密的彩铅笔触刻画它的毛流和神态。' },
+      { id: 'pixel', name: '复古像素插画', desc: '细像素网格、有限色盘与清晰轮廓', result: '把熟悉的耳尖和毛斑画进一幅复古像素插画。' },
+      { id: 'rubbing', name: '拓印图形海报', desc: '上半原照，下半抽象符号，3:4 竖版', result: '把这张照片和从中提炼的抽象符号排成一张海报。', sampleVersion: '20261128-prompt-refresh' },
+      { id: 'inkindigo', name: '淡彩水墨 · 靛青月白', desc: '靛墨四阶、月白宣纸', result: '用靛墨和月白留住它的神态。' },
+      { id: 'oilamber', name: '厚涂油画 · 琥珀暮光', desc: '琥珀赭、灰李紫、刮刀肌理', result: '用琥珀色的光和厚涂笔触画下它。' },
+      { id: 'vectorjade', name: '扁平矢量肖像 · 玉绿石墨', desc: '玉绿色块、石墨轮廓', result: '用玉绿和石墨色块提炼熟悉的轮廓。' },
+      { id: 'pixelcitrus', name: '复古像素插画 · 柚橙薄荷', desc: '薄荷底、柚橙高光、六色像素', result: '用薄荷底和柚橙点缀绘制像素肖像。' },
+      ...MASTERPIECES.map((piece) => ({
+        ...piece,
+        sampleVersion: piece.id === 'masterpiece-mona' ? '20261128-prompt-refresh' : undefined,
+        result: '按《' + piece.name + '》的构图、视线、服饰和画法重绘宠物肖像。',
+      })),
+    ].map(style => ({ ...style, image: `images/style-samples/${style.id}.webp${style.sampleVersion ? '?v=' + style.sampleVersion : ''}` }));
+
+    const collections = [
+      { id: 'masterpieces', name: '名画', ids: MASTERPIECES.filter(({ retired }) => !retired).map(({ id }) => id) },
+      { id: 'petbot', name: 'PetBot', ids: [...petBotIds] },
+      { id: 'watermedia', name: '水彩与水墨', ids: ['ink', 'inkindigo', 'inksketch', 'watercolor', 'stamp'] },
+      { id: 'handmade', name: '手绘与绘画', ids: ['oil', 'oilamber', 'pencil', 'doodle'] },
+      { id: 'graphic', name: '平面与像素', ids: ['vector', 'vectorjade', 'pixel', 'pixelcitrus', 'ribbon', 'rubbing'] },
+      { id: 'stories', name: '故事与图鉴', ids: ['comic', 'guide'] },
+    ];
+    const styleById = new Map(styles.map((style) => [style.id, style]));
+    const petBotColorSample = {
+      id: 'petbot-tilt-pink-sample',
+      name: '歪头特写 · 自定义粉色',
+      desc: '主色 #FFB3E7 · 炭黑底',
+      image: 'images/style-samples/petbot-tilt-pink-sample.webp',
+      priceStyle: 'petbot-tilt-dark',
+    };
+    let pickerCollection = collections[0];
+
+    const $ = (id) => document.getElementById(id);
+    const state = { file: null, photoUrl: '', style: null, artwork: null, artworkToken: '', generationAvailable: false, generationCheckout: false, offerPaidGeneration: false, busy: false, runId: 0, paying: false, paymentConfirmed: false, lastOrderNo: '' };
+    const artworkStorageKey = 'pawtrait-current-artwork';
+    const artworkOrderStorageKey = (orderNo) => `${artworkStorageKey}:order:${orderNo}`;
+    const paymentChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('pawtrait-payment') : null;
+    let toastTimer;
+
+    let previewRequest = 0;
+    let previewFocus;
+    let previewOverflow = '';
+
+    async function openImagePreview(source, title) {
+      const viewer = $('imageViewer');
+      const canvas = $('imageViewerCanvas');
+      const request = ++previewRequest;
+      $('imageViewerTitle').textContent = title || '图片预览';
+      canvas.hidden = true;
+      $('imageViewerStatus').hidden = false;
+      $('imageViewerStatus').textContent = '正在加载图片…';
+      if (!viewer.open) {
+        previewFocus = document.activeElement;
+        previewOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        viewer.showModal();
+      }
+      try {
+        if (!source) throw new Error('Missing preview');
+        const image = new Image();
+        image.src = source;
+        await image.decode();
+        if (request !== previewRequest || !viewer.open) return;
+        const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        // Burn the extra centered brand into this preview; never request the paid download.
+        const fontSize = Math.max(14, Math.min(canvas.width * .075, canvas.height * .12));
+        context.font = `600 ${fontSize}px "Microsoft YaHei", "PingFang SC", sans-serif`;
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.lineJoin = 'round';
+        context.lineWidth = Math.max(1, fontSize / 16);
+        context.strokeStyle = 'rgba(38,32,28,.45)';
+        context.fillStyle = 'rgba(255,253,248,.68)';
+        context.strokeText('毛孩子画室', canvas.width / 2, canvas.height / 2, canvas.width * .8);
+        context.fillText('毛孩子画室', canvas.width / 2, canvas.height / 2, canvas.width * .8);
+        canvas.setAttribute('aria-label', `${title || '图片'}，带毛孩子画室居中水印`);
+        $('imageViewerStatus').hidden = true;
+        canvas.hidden = false;
+      } catch {
+        if (request !== previewRequest || !viewer.open) return;
+        $('imageViewerStatus').textContent = '图片暂时打不开，请关闭后重试。';
+      }
+    }
+
+    for (const image of document.querySelectorAll('.collage img, #photoPreview, #resultImage, #originalThumb, #checkoutImage')) {
+      image.dataset.previewImage = '';
+      image.tabIndex = 0;
+      image.setAttribute('role', 'button');
+      image.setAttribute('aria-haspopup', 'dialog');
+      image.title = '点击查看大图';
+    }
+    document.addEventListener('click', (event) => {
+      const stylePreview = event.target.closest('[data-preview-style]');
+      if (stylePreview) {
+        const id = stylePreview.dataset.previewStyle;
+        const style = id === petBotColorSample.id ? petBotColorSample : styleById.get(id);
+        openImagePreview(style.image, style.name);
+        return;
+      }
+      const image = event.target.closest('img[data-preview-image]');
+      if (image) openImagePreview(image.getAttribute('src') ? image.currentSrc || image.src : '', image.closest('figure')?.querySelector('figcaption')?.firstChild?.textContent || image.alt);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.target.matches('img[data-preview-image]') && ['Enter', ' '].includes(event.key)) {
+        event.preventDefault();
+        event.target.click();
+      }
+    });
+    $('closeImageViewer').addEventListener('click', () => $('imageViewer').close());
+    $('imageViewer').addEventListener('click', (event) => {
+      const bounds = event.currentTarget.getBoundingClientRect();
+      if (event.target === event.currentTarget && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) event.currentTarget.close();
+    });
+    $('imageViewer').addEventListener('close', () => {
+      previewRequest += 1;
+      $('imageViewerCanvas').width = 1;
+      $('imageViewerCanvas').height = 1;
+      $('imageViewerCanvas').hidden = true;
+      document.body.style.overflow = previewOverflow;
+      if (previewFocus?.isConnected) previewFocus.focus({ preventScroll: true });
+    });
+
+    const checkIcon = '<span class="style-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 8 3 3 7-7"/></svg></span>';
+
+    function renderCollections(id, gridId, active) {
+      const container = $(id);
+      if (!container.childElementCount) {
+        container.innerHTML = collections.map(({ id, name }) =>
+          `<button class="collection-tab" type="button" data-collection="${id}" aria-controls="${gridId}" aria-pressed="false">${name}</button>`
+        ).join('');
+      }
+      for (const button of container.children) {
+        button.setAttribute('aria-pressed', String(button.dataset.collection === active.id));
+      }
+    }
+
+    function updateSamplePrices() {
+      const promotion = state.petBotPromotion;
+      for (const label of document.querySelectorAll('[data-sample-price]')) {
+        const style = label.dataset.samplePrice;
+        const amount = state.prices?.[style];
+        const discount = amount && petBotIds.has(style) && promotion?.amount === amount;
+        const original = label.previousElementSibling;
+        if (original?.classList.contains('sample-original')) {
+          original.hidden = !discount;
+          original.textContent = discount ? `原价 ¥${promotion.originalAmount}` : '';
+        }
+        label.hidden = !amount;
+        label.textContent = amount ? `${discount ? '限时 ' : ''}¥${amount}` : '';
+      }
+      const note = $('petBotPromotion');
+      note.hidden = !promotion || pickerCollection.id !== 'petbot';
+      if (note.hidden) {
+        note.textContent = '';
+        return;
+      }
+      const deadline = new Intl.DateTimeFormat('zh-CN', {
+        timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+      }).format(new Date(promotion.endsAt));
+      const duration = promotion.durationMonths ? `限时 ${promotion.durationMonths} 个月 · ` : '';
+      note.textContent = `${duration}优惠截至北京时间 ${deadline}`;
+    }
+
+    function renderStyleGrid() {
+      renderCollections('styleCollections', 'styleGrid', pickerCollection);
+      const samples = pickerCollection.ids.map((id) => styleById.get(id));
+      if (pickerCollection.id === 'petbot') samples.push(petBotColorSample);
+      $('styleGrid').innerHTML = samples.map((style) => {
+        const { id, priceStyle } = style;
+        const priceId = priceStyle || id;
+        const original = style.source
+          ? `<div class="style-credit"><a href="${style.source}" target="_blank" rel="noopener" aria-label="查看《${style.name}》馆藏原作">馆藏原作</a></div>`
+          : '';
+        const details = `<span class="style-card-content"><strong>${style.name}</strong><small>${style.desc}</small>${petBotIds.has(priceId) ? '<span class="sample-original" hidden></span>' : ''}<span class="sample-price" data-sample-price="${priceId}" hidden></span></span>`;
+        const card = priceStyle
+          ? `<div class="style-card sample-only">${details}</div>`
+          : `<button class="style-card" type="button" data-style="${id}" aria-pressed="${state.style?.id === id}">${details}</button>${checkIcon}`;
+        return `
+          <div class="style-option"${style.transparent ? ' data-transparent' : ''}>
+            <button class="style-image-button" type="button" data-preview-style="${id}" aria-label="放大查看${style.name}" aria-haspopup="dialog">
+              <img src="${style.image}" alt="${style.name}样图" loading="lazy" decoding="async">
+              <span class="style-preview-hint">看大图</span>
+            </button>
+            ${card}
+            ${original}
+            ${style.sampleNote ? `<div class="style-credit">${style.sampleNote}</div>` : ''}
+          </div>`;
+      }).join('');
+      updateSamplePrices();
+    }
+
+    function buildStyleCards() {
+      renderStyleGrid();
+      $('styleCollections').addEventListener('click', (event) => {
+        const id = event.target.closest('[data-collection]')?.dataset.collection;
+        if (!id || id === pickerCollection.id || state.busy) return;
+        pickerCollection = collections.find((collection) => collection.id === id);
+        renderStyleGrid();
+      });
+      $('styleGrid').addEventListener('click', (event) => {
+        const card = event.target.closest('[data-style]');
+        if (card && !state.busy) selectStyle(card.dataset.style);
+      });
+    }
+
+    function selectStyle(id) {
+      if (state.artwork && state.artwork.style !== id) resetResult();
+      state.style = styleById.get(id) || null;
+      const collection = collections.find((entry) => entry.ids.includes(id));
+      if (collection && collection !== pickerCollection) {
+        pickerCollection = collection;
+        renderStyleGrid();
+      }
+      for (const card of $('styleGrid').querySelectorAll('[data-style]')) {
+        card.setAttribute('aria-pressed', String(card.dataset.style === id));
+      }
+      $('styleHint').textContent = state.style ? `已选：${state.style.name}` : '尚未选择';
+      updateSummary();
+    }
+
+    function artworkName(petName) {
+      return state.style.artist ? `${petName} · 《${state.style.name}》` : `${petName}的${state.style.name}肖像`;
+    }
+
+    function updatePhotoAngleNote() {
+      const angle = state.style?.photoAngle;
+      $('photoAngleNote').hidden = !angle;
+      if (!angle) return;
+      const recommendation = {
+        front: '请上传同一只宠物清晰的正面照，露出自然可见的眼睛、口鼻或喙。手上是纯侧脸照的话，可以换一张。',
+        left: '建议上传鼻尖或喙朝画面左侧的清晰侧脸照。若手上只有反向侧照，可以换一张正面照。',
+        right: '建议上传鼻尖或喙朝画面右侧的清晰侧脸照。若手上只有反向侧照，可以换一张正面照。',
+      };
+      $('photoAngleText').textContent = recommendation[angle];
+      const replace = $('replaceAnglePhoto');
+      replace.textContent = state.file || state.artwork ? '更换照片' : '上传照片';
+      replace.disabled = state.busy;
+    }
+
+    function updateSummary() {
+      updatePhotoAngleNote();
+      $('petBotPaletteRow').hidden = !petBotIds.has(state.style?.id);
+      $('petBotPalette').disabled = state.busy || !!state.artwork;
+      $('petBotColor').hidden = $('petBotPalette').value !== 'custom';
+      $('petBotColor').disabled = $('petBotPalette').disabled;
+      const photoText = state.file || state.artwork ? '照片已就绪' : '未上传照片';
+      const styleText = state.style ? state.style.name : '未选择风格';
+      $('selectionSummary').innerHTML = (state.file || state.artwork) && state.style
+        ? `<strong>${escapeHtml(state.file?.name || state.artwork.petName)}</strong> · ${styleText}`
+        : `${photoText} · ${styleText}`;
+      const pending = state.artwork?.generationOrder && !state.artwork.paid;
+      const retryable = state.artwork && ['FAILED', 'UPLOADED', 'GENERATING'].includes(state.artwork.status);
+      $('generateBtn').disabled = (!state.file && !state.artwork) || !state.style || state.busy || !state.generationAvailable ||
+        !!pending || !!(state.artwork && !retryable);
+      $('generateBtn').textContent = state.artwork?.status === 'BLOCKED' ? '请按提示调整后再生成'
+        : state.artwork?.generationOrder && state.artwork.paid ? '继续绘制已付款作品' : '生成我的作品';
+      $('buyGeneration').hidden = !state.generationCheckout || !retryable || state.artwork.paid || (!pending && !state.offerPaidGeneration);
+      $('buyGeneration').disabled = state.busy || state.paying;
+      $('buyGeneration').textContent = pending ? '继续付款生成' : '付费生成';
+      $('generationNotice').hidden = !state.generationUnavailableReason;
+      $('generationNoticeText').textContent = state.generationUnavailableReason || '';
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+    }
+
+    function clearPhoto() {
+      if (state.photoUrl.startsWith('blob:')) URL.revokeObjectURL(state.photoUrl);
+      state.file = null;
+      state.photoUrl = '';
+      $('photoInput').value = '';
+      $('photoPreview').removeAttribute('src');
+      $('dropzone').classList.remove('has-image', 'has-error');
+      $('uploadError').classList.remove('visible');
+      updateSummary();
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      $('uploadError').classList.remove('visible');
+      $('dropzone').classList.remove('has-error');
+      const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowed.includes(file.type)) {
+        showUploadError('这个格式暂时打不开，请选择 JPEG、PNG 或 WebP 图片。');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showUploadError('这张照片超过 10MB，请压缩后再试一次。');
+        return;
+      }
+      if (file.size === 0) {
+        showUploadError('没有读到图片内容，请重新选择一张照片。');
+        return;
+      }
+      resetResult();
+      if (state.photoUrl.startsWith('blob:')) URL.revokeObjectURL(state.photoUrl);
+      state.file = file;
+      state.photoUrl = URL.createObjectURL(file);
+      $('photoPreview').src = state.photoUrl;
+      $('fileName').textContent = file.name;
+      $('dropzone').classList.add('has-image');
+      updateSummary();
+    }
+
+    function showUploadError(message) {
+      $('uploadError').textContent = message;
+      $('uploadError').classList.add('visible');
+      $('dropzone').classList.add('has-error');
+    }
+
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      $('toast').textContent = message;
+      $('toast').classList.add('visible');
+      toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 3200);
+    }
+
+    let checkingOrder = '';
+
+    async function refreshPaymentStatus() {
+      const orderNo = state.lastOrderNo;
+      if (!orderNo || !state.artwork || state.paymentConfirmed || checkingOrder === orderNo) return;
+      checkingOrder = orderNo;
+      try {
+        let artwork = await getArtwork();
+        if (!artwork.paid) {
+          await fetch('/api/orders/' + encodeURIComponent(orderNo) + '/query', { method: 'POST', headers: { Authorization: `Bearer ${state.artworkToken}` } });
+          if (state.lastOrderNo !== orderNo) return;
+          artwork = await getArtwork();
+        }
+        if (state.lastOrderNo !== orderNo) return;
+        if (!artwork.paid) {
+          updateSummary();
+          return;
+        }
+        state.paymentConfirmed = true;
+        state.offerPaidGeneration = false;
+        if (artwork.status === 'READY') {
+          renderArtwork(artwork);
+          showToast('付款已确认，可以下载高清作品。');
+        } else if (artwork.generationOrder && ['UPLOADED', 'FAILED', 'GENERATING'].includes(artwork.status)) {
+          showToast('付款已确认，正在继续绘制。');
+          await generateArtwork();
+        }
+      } catch { /* 返回画室时可再次核对状态。 */ }
+      finally { if (checkingOrder === orderNo) checkingOrder = ''; }
+    }
+
+    async function confirmReturnedPayment(orderNo) {
+      const payButton = $('payButton');
+      const note = $('paymentNote');
+      if (state.artwork?.status === 'READY') {
+        payButton.disabled = true;
+        note.textContent = '正在确认付款，成功后会自动解锁高清下载。';
+      }
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        if (state.lastOrderNo !== orderNo || state.paymentConfirmed) return;
+        await refreshPaymentStatus();
+        if (state.lastOrderNo !== orderNo || state.paymentConfirmed) return;
+        if (attempt < 7) await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+      if (state.artwork?.status === 'READY') {
+        payButton.disabled = false;
+        note.textContent = '暂未确认付款。若已付款，请稍后刷新页面查看下载状态。';
+      }
+    }
+
+    function resetResult() {
+      state.runId += 1;
+      state.busy = false;
+      state.artwork = null;
+      state.artworkToken = '';
+      state.lastOrderNo = '';
+      state.paymentConfirmed = false;
+      state.offerPaidGeneration = false;
+      localStorage.removeItem(artworkStorageKey);
+      $('petName').disabled = false;
+      $('payButton').textContent = '请先生成作品';
+      $('payButton').disabled = true;
+      $('paymentNote').textContent = '生成后可购买高清作品。';
+      $('downloadSample').hidden = true;
+      $('downloadSample').removeAttribute('href');
+      $('processing').classList.remove('visible');
+      $('resultCard').classList.remove('visible');
+      $('resultEmpty').style.display = '';
+      $('resultEmpty').querySelector('p').textContent = '完成上面的两步，你的作品会在这里出现。';
+      updateSummary();
+    }
+
+    function saveArtwork() {
+      if (state.artwork && state.artworkToken) {
+        const record = JSON.stringify({ id: state.artwork.id, token: state.artworkToken });
+        localStorage.setItem(artworkStorageKey, record);
+        if (state.artwork.orderNo) localStorage.setItem(artworkOrderStorageKey(state.artwork.orderNo), record);
+      }
+    }
+
+    function renderArtwork(artwork) {
+      state.artwork = artwork;
+      state.lastOrderNo = artwork.orderNo || '';
+      $('resultName').textContent = artworkName(artwork.petName);
+      $('resultDescription').textContent = state.style.result;
+      $('resultStyle').textContent = state.style.name;
+      $('resultKind').textContent = artwork.paid ? '高清下载已解锁' : '付款前预览';
+      $('resultImage').src = artwork.previewUrl;
+      $('resultImage').alt = `${artwork.petName}的${state.style.name}作品预览`;
+      $('originalThumb').src = state.photoUrl || artwork.photoUrl;
+      $('petName').disabled = true;
+      $('processing').classList.remove('visible');
+      $('resultEmpty').style.display = 'none';
+      $('resultCard').classList.add('visible');
+      $('payButton').textContent = artwork.paid ? '支付已确认' : '满意，去付款';
+      $('payButton').disabled = !!artwork.paid;
+      $('paymentNote').textContent = artwork.paid ? '付款已确认。点击“下载高清作品”领取预览中的同一张作品。' : '付款后解锁这张作品的高清原图。';
+      $('downloadSample').hidden = !artwork.paid;
+      if (artwork.paid) $('downloadSample').href = artwork.downloadUrl;
+      state.paymentConfirmed = !!artwork.paid;
+      updateSummary();
+    }
+
+    async function getArtwork() {
+      const id = state.artwork.id;
+      const token = state.artworkToken;
+      const response = await fetch(`/api/artworks/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!response.ok) throw new Error('无法找回作品');
+      const data = await response.json();
+      if (state.artwork?.id !== id || state.artworkToken !== token) throw new Error('作品已切换');
+      state.artwork = data.artwork;
+      return data.artwork;
+    }
+
+    async function waitForArtwork(runId) {
+      for (let attempt = 0; attempt < 140; attempt += 1) {
+        if (runId !== state.runId) return;
+        const artwork = await getArtwork();
+        if (artwork.status === 'READY') { renderArtwork(artwork); return; }
+        if (['FAILED', 'BLOCKED'].includes(artwork.status)) throw new Error(artwork.error || '绘图未完成，请重试。');
+        await new Promise((resolve) => window.setTimeout(resolve, 1500));
+      }
+      throw new Error('绘图时间较长，请稍后刷新页面查看结果。');
+    }
+
+    function fileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('读取照片失败'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function generateArtwork() {
+      if ((!state.file && !state.artwork) || !state.style || state.busy || !state.generationAvailable) return;
+      if (state.artwork && !['UPLOADED', 'FAILED', 'GENERATING'].includes(state.artwork.status)) return;
+      state.busy = true;
+      const currentRun = ++state.runId;
+      const needsReview = !state.artwork;
+      $('uploadError').classList.remove('visible');
+      $('dropzone').classList.remove('has-error');
+      $('resultEmpty').style.display = 'none';
+      $('resultCard').classList.remove('visible');
+      $('processing').classList.add('visible');
+      $('processingTitle').textContent = needsReview ? '正在审核照片' : '正在绘制你的作品';
+      $('processingDetail').textContent = needsReview ? '照片通过内容审核后会开始绘制。' : '正在根据照片和所选风格生成，请保持页面打开。';
+      updateSummary();
+      $('result').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      try {
+        if (needsReview) {
+          const photoDataUrl = await fileAsDataUrl(state.file);
+          if (currentRun !== state.runId) return;
+          const response = await fetch('/api/artworks', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              photoDataUrl, petName: $('petName').value, style: state.style.id,
+              ...(petBotIds.has(state.style.id) ? {
+                petBotPalette: $('petBotPalette').value, petBotColor: $('petBotColor').value,
+              } : {}),
+            }),
+          });
+          const data = await response.json();
+          if (currentRun !== state.runId) return;
+          if (!response.ok) throw new Error(data.error || '照片上传失败');
+          state.artwork = data.artwork;
+          state.artworkToken = data.token;
+          saveArtwork();
+        }
+        $('processingTitle').textContent = '正在绘制你的作品';
+        $('processingDetail').textContent = '正在根据照片和所选风格生成，请保持页面打开。';
+        const response = await fetch(`/api/artworks/${state.artwork.id}/generate`, {
+          method: 'POST', headers: { Authorization: `Bearer ${state.artworkToken}` },
+        });
+        const data = await response.json();
+        if (currentRun !== state.runId) return;
+        if (!response.ok) {
+          if (['GENERATE_LIMIT', 'GENERATION_PAYMENT_REQUIRED'].includes(data.code) && !state.artwork.paid && state.generationCheckout) {
+            state.offerPaidGeneration = true;
+            throw new Error(data.code === 'GENERATE_LIMIT'
+              ? '免费生成额度已用完。你可以为这幅作品付费生成。'
+              : '这幅作品正在等待付款，确认后会继续绘制。');
+          }
+          throw new Error(data.error || '绘图启动失败');
+        }
+        state.artwork = data.artwork;
+        state.offerPaidGeneration = false;
+        await waitForArtwork(currentRun);
+      } catch (error) {
+        if (currentRun === state.runId) {
+          $('processing').classList.remove('visible');
+          $('resultEmpty').style.display = '';
+          $('resultEmpty').querySelector('p').textContent = error.message;
+          if (needsReview && !state.artwork) showUploadError(error.message);
+          showToast(error.message);
+        }
+      } finally {
+        if (currentRun === state.runId) { state.busy = false; updateSummary(); }
+      }
+    }
+
+    async function refreshGenerationConfig() {
+      $('refreshGeneration').disabled = true;
+      try {
+        const configResponse = await fetch('/api/artworks/config', { cache: 'no-store' });
+        if (!configResponse.ok) throw new Error('CONFIG_UNAVAILABLE');
+        const config = await configResponse.json();
+        state.generationAvailable = !!config.available;
+        state.generationCheckout = !!config.generationCheckout;
+        state.sandbox = !!config.sandbox;
+        state.prices = config.prices || {};
+        state.petBotPromotion = config.petBotPromotion;
+        const paletteSelect = $('petBotPalette');
+        const selectedPalette = paletteSelect.value;
+        if (config.petBotPalettes?.length) {
+          paletteSelect.replaceChildren(...config.petBotPalettes.map(palette => new Option(palette.name, palette.id)));
+          paletteSelect.value = config.petBotPalettes.some(palette => palette.id === selectedPalette)
+            ? selectedPalette : 'original';
+        }
+        $('paymentBadge').textContent = state.sandbox ? '支付宝沙箱' : '支付宝';
+        state.generationUnavailableReason = config.available ? ''
+          : `${config.unavailableMessage || '绘图服务暂不可用'}，可先选图和搭配。恢复后点击「重新检查」即可继续。`;
+      } catch {
+        state.generationAvailable = false;
+        state.generationCheckout = false;
+        state.generationUnavailableReason = '暂时连不上画室服务。可先选图和搭配，稍后重新检查。';
+      } finally {
+        $('refreshGeneration').disabled = false;
+        updateSamplePrices();
+        updateSummary();
+      }
+    }
+
+    async function initializeArtwork() {
+      await refreshGenerationConfig();
+      try {
+        const returningOrder = new URLSearchParams(location.search).get('order');
+        const storageKey = returningOrder ? artworkOrderStorageKey(returningOrder) : artworkStorageKey;
+        const saved = JSON.parse(localStorage.getItem(storageKey) || localStorage.getItem(artworkStorageKey) || 'null');
+        if (!saved?.id || !saved?.token) {
+          if (returningOrder) $('resultEmpty').querySelector('p').textContent = '请在生成这幅作品时使用的浏览器和网站打开它。';
+          return;
+        }
+        state.artwork = { id: saved.id };
+        state.artworkToken = saved.token;
+        const artwork = await getArtwork();
+        if (returningOrder && artwork.orderNo !== returningOrder) {
+          state.artwork = null;
+          state.artworkToken = '';
+          return;
+        }
+        state.lastOrderNo = artwork.orderNo || '';
+        state.paymentConfirmed = !!artwork.paid;
+        saveArtwork();
+        if (returningOrder) history.replaceState(null, '', location.pathname + '#result');
+        $('petName').value = artwork.petName;
+        $('nameCount').textContent = artwork.petName.length;
+        selectStyle(artwork.style);
+        if (artwork.petBotPalette) $('petBotPalette').value = artwork.petBotPalette;
+        if (artwork.petBotColor) $('petBotColor').value = artwork.petBotColor;
+        state.photoUrl = artwork.photoUrl;
+        $('photoPreview').src = artwork.photoUrl;
+        $('originalThumb').src = artwork.photoUrl;
+        fetch(artwork.photoUrl)
+          .then(response => response.ok ? response.blob() : null)
+          .then(photo => {
+            if (photo && state.photoUrl === artwork.photoUrl) {
+              state.file = new File([photo], `${artwork.petName}.jpg`, { type: 'image/jpeg' });
+              updateSummary();
+            }
+          })
+          .catch(() => {});
+        $('fileName').textContent = '已恢复上次上传的照片';
+        $('dropzone').classList.add('has-image');
+        if (artwork.status === 'READY') renderArtwork(artwork);
+        else if (artwork.status === 'GENERATING' || (artwork.status === 'UPLOADED' && artwork.generationOrder && artwork.paid)) {
+          await generateArtwork();
+        } else if (['FAILED', 'BLOCKED'].includes(artwork.status)) {
+          $('resultEmpty').querySelector('p').textContent = artwork.error || '上次绘图未完成，可以点击生成按钮重试。';
+        } else if (artwork.generationOrder && !artwork.paid) {
+          $('resultEmpty').querySelector('p').textContent = '这幅作品正在等待付款，确认后会继续绘制。';
+        }
+        if (returningOrder) $('result').scrollIntoView({ block: 'start' });
+        if (artwork.orderNo && !artwork.paid) {
+          if (returningOrder) confirmReturnedPayment(returningOrder);
+          else refreshPaymentStatus();
+        }
+        updateSummary();
+      } catch { showToast('暂时无法恢复上次作品，请稍后刷新页面重试。'); }
+    }
+
+    buildStyleCards();
+    initializeArtwork();
+
+    $('refreshGeneration').addEventListener('click', refreshGenerationConfig);
+    $('petBotPalette').addEventListener('change', updateSummary);
+    $('photoInput').addEventListener('change', (event) => handleFile(event.target.files[0]));
+    $('replaceAnglePhoto').addEventListener('click', () => $('photoInput').click());
+    $('replacePhoto').addEventListener('click', () => $('photoInput').click());
+    $('removePhoto').addEventListener('click', () => { resetResult(); clearPhoto(); });
+    $('petName').addEventListener('input', () => {
+      $('nameCount').textContent = $('petName').value.length;
+      if ($('resultCard').classList.contains('visible')) $('resultName').textContent = artworkName($('petName').value.trim() || '小家伙');
+    });
+
+    const dropzone = $('dropzone');
+    ['dragenter', 'dragover'].forEach((type) => dropzone.addEventListener(type, (event) => {
+      event.preventDefault();
+      if (!state.busy) dropzone.classList.add('is-dragging');
+    }));
+    ['dragleave', 'drop'].forEach((type) => dropzone.addEventListener(type, (event) => {
+      event.preventDefault();
+      dropzone.classList.remove('is-dragging');
+    }));
+    dropzone.addEventListener('drop', (event) => {
+      if (!state.busy) handleFile(event.dataTransfer.files[0]);
+    });
+
+    $('generateBtn').addEventListener('click', generateArtwork);
+    let checkoutPurpose = 'DOWNLOAD';
+
+    let checkoutAmount = '';
+
+    function openCheckout(purpose) {
+      const artwork = state.artwork;
+      if (!artwork || artwork.paid || state.paying) return;
+      const amount = artwork.orderAmount || state.prices?.[artwork.style];
+      if (!amount) { showToast('暂未获取到价格，请点击「重新检查」后再试。'); return; }
+      const generation = purpose === 'GENERATE';
+      checkoutPurpose = purpose;
+      checkoutAmount = amount;
+      $('checkoutTitle').textContent = generation ? '确认付费生成' : '确认购买高清图';
+      $('checkoutImage').src = generation ? artwork.photoUrl : artwork.previewUrl;
+      $('checkoutImage').alt = generation ? '这笔订单要绘制的宠物照片' : '这笔订单要解锁的作品预览';
+      $('checkoutName').textContent = artworkName(artwork.petName);
+      $('checkoutDescription').textContent = generation ? '生成这幅作品并解锁高清图' : '解锁预览中的同一张高清图';
+      $('checkoutPriceLabel').textContent = state.sandbox ? '沙箱测试金额' : '订单金额';
+      $('checkoutPrice').textContent = `¥${amount}`;
+      $('checkoutWarning').textContent = generation
+        ? '付款确认后开始绘制，完成后可下载高清图。'
+        : '支付宝收银台将在新标签页打开。';
+      $('checkout').showModal();
+    }
+
+    $('payButton').addEventListener('click', () => {
+      if (state.artwork?.status === 'READY') openCheckout('DOWNLOAD');
+    });
+    $('buyGeneration').addEventListener('click', () => openCheckout('GENERATE'));
+    $('closeCheckout').addEventListener('click', () => $('checkout').close());
+    $('checkout').addEventListener('click', (event) => { if (event.target === $('checkout')) $('checkout').close(); });
+    $('demoOrder').addEventListener('click', async () => {
+      if (state.paying || !state.artwork) return;
+      const { id: artworkId } = state.artwork;
+      const artworkToken = state.artworkToken;
+      const purpose = checkoutPurpose;
+      // 先在用户点击期间占用新标签页，避免异步下单后被浏览器拦截弹窗。
+      const paymentWindow = window.open('', '_blank');
+      if (!paymentWindow) {
+        showToast('浏览器拦截了付款标签页，请允许本站打开弹窗后重试。');
+        return;
+      }
+      paymentWindow.document.title = '正在打开支付宝收银台';
+      paymentWindow.document.body.textContent = '正在创建订单，请稍候…';
+      state.paying = true;
+      $('demoOrder').disabled = true;
+      try {
+        const resp = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ artworkId, artworkToken, purpose, expectedAmount: checkoutAmount })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.paymentHtml) {
+          if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
+          if (data.code === 'PRICE_CHANGED' && data.totalAmount) {
+            checkoutAmount = data.totalAmount;
+            $('checkoutPrice').textContent = `¥${checkoutAmount}`;
+            await refreshGenerationConfig();
+          }
+          showToast(data.error || '下单失败，请确认服务端已启动');
+          return;
+        }
+        localStorage.setItem(artworkOrderStorageKey(data.outTradeNo), JSON.stringify({ id: artworkId, token: artworkToken }));
+        if (state.artwork?.id === artworkId && state.artworkToken === artworkToken) {
+          state.lastOrderNo = data.outTradeNo;
+          state.artwork.orderNo = data.outTradeNo;
+          state.artwork.generationOrder = purpose === 'GENERATE';
+          saveArtwork();
+          if (purpose === 'GENERATE') $('resultEmpty').querySelector('p').textContent = '等待支付宝付款，确认后会继续绘制。';
+        }
+        $('checkout').close();
+        if (paymentWindow.closed) throw new Error('付款标签页已关闭');
+        const targetDocument = paymentWindow.document;
+        showToast('收银台已在新标签页打开，请在该页完成付款。');
+        // 支付接口返回 HTML 表单，放入独立付款标签页后提交，保留原画室页。
+        const container = targetDocument.createElement('div');
+        container.innerHTML = data.paymentHtml;
+        const form = container.querySelector('form');
+        if (!form) throw new Error('支付表单缺失');
+        targetDocument.body.replaceChildren(container);
+        form.submit();
+      } catch (err) {
+        if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
+        showToast('连不上支付服务，请确认服务端已启动，并通过本地画室服务打开本页');
+      } finally {
+        state.paying = false;
+        $('demoOrder').disabled = false;
+        updateSummary();
+      }
+    });
+    $('downloadSample').addEventListener('click', () => showToast('正在下载你的高清作品。'));
+    $('changeStyle').addEventListener('click', () => {
+      resetResult();
+      $('styleGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    $('startAgain').addEventListener('click', () => {
+      resetResult();
+      clearPhoto();
+      selectStyle(null);
+      $('petName').value = '';
+      $('nameCount').textContent = '0';
+      $('studio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    window.addEventListener('beforeunload', () => { if (state.photoUrl.startsWith('blob:')) URL.revokeObjectURL(state.photoUrl); });
+    window.addEventListener('focus', refreshPaymentStatus);
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin || !event.data || event.data.type !== 'PAWTRAIT_PAYMENT_CONFIRMED') return;
+      if (event.data.outTradeNo === state.lastOrderNo) refreshPaymentStatus();
+    });
+    if (paymentChannel) paymentChannel.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || data.outTradeNo !== state.lastOrderNo) return;
+      if (data.type === 'PAWTRAIT_PAYMENT_CONFIRMED') refreshPaymentStatus();
+      if (data.type === 'PAWTRAIT_RETURN_REQUEST' && data.requestId) {
+        window.focus();
+        paymentChannel.postMessage({ type: 'PAWTRAIT_STUDIO_READY', outTradeNo: data.outTradeNo, requestId: data.requestId });
+      }
+    });
+  </script>
+</body>
+</html>
