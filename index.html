@@ -210,18 +210,13 @@
     .result-actions .button { width: 100%; }
     .pay-note { text-align: center; color: var(--muted); font-size: 10px; margin: 0; }
     .secondary-actions { display: flex; justify-content: center; gap: 18px; margin-top: 12px; }
-    .secondary-actions button { border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; color: var(--muted); font-size: 11px; padding: 4px; }
+    .secondary-actions button, .secondary-actions a { border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; color: var(--muted); font-size: 11px; padding: 4px; }
     .process-section { background: #e9e2d6; padding: 70px 0; scroll-margin-top: 20px; }
     .process-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
     .process-card { border-top: 1px solid #b8aa98; padding-top: 20px; }
     .process-card .big-no { font-family: Georgia, serif; color: var(--accent); font-size: 36px; font-style: italic; }
     .process-card h3 { font-family: var(--serif); font-size: 20px; margin: 12px 0 8px; }
     .process-card p { color: var(--muted); font-size: 12px; margin: 0; }
-    .faq-section { padding: 70px 0; display: grid; grid-template-columns: .7fr 1.3fr; gap: 70px; }
-    .faq-section h2 { font-family: var(--serif); font-size: 34px; margin: 0; }
-    details { border-bottom: 1px solid var(--line); }
-    summary { cursor: pointer; padding: 18px 0; font-weight: 650; font-size: 14px; }
-    details p { color: var(--muted); font-size: 12px; margin: 0; padding: 0 20px 18px 0; }
     footer { border-top: 1px solid var(--line); padding: 25px 0 34px; }
     .footer-inner { display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 10px; letter-spacing: .05em; }
     .checkout { width: min(460px, calc(100% - 28px)); border: 1px solid var(--line); border-radius: 22px; padding: 0; background: var(--card); color: var(--ink); box-shadow: 0 30px 100px rgba(40,30,20,.25); }
@@ -267,12 +262,12 @@
     }
     @media (max-width: 640px) {
       .shell { width: min(100% - 28px, 520px); }
-      .topbar { min-height: 74px; }
+      .topbar { min-height: 74px; flex-wrap: wrap; gap: 10px; padding-block: 12px; }
       .brand-name { font-size: 15px; }
       .brand-en { font-size: 7px; }
       .brand-mark { width: 34px; height: 34px; }
-      .nav { gap: 14px; font-size: 12px; }
-      .nav a:first-child { display: none; }
+      .nav { gap: 12px; font-size: 12px; margin-left: auto; }
+      .nav .nav-section-link { display: none; }
       .nav .nav-cta { padding: 6px 12px; }
       .hero { grid-template-columns: 1fr; padding: 44px 0 58px; gap: 32px; }
       h1 { font-size: 42px; }
@@ -300,7 +295,6 @@
       .result-info { padding: 23px; }
       .process-section { padding: 50px 0; }
       .process-grid { grid-template-columns: 1fr; gap: 26px; }
-      .faq-section { grid-template-columns: 1fr; gap: 20px; padding: 50px 0; }
       .footer-inner { flex-direction: column; gap: 5px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -319,8 +313,10 @@
       <span><span class="brand-name">毛孩子画室</span><span class="brand-en">PAWTRAIT STUDIO</span></span>
     </a>
     <nav class="nav" aria-label="主导航">
-      <a href="#styles">风格</a>
-      <a href="#how">如何工作</a>
+      <a class="nav-section-link" href="#styles">风格</a>
+      <a class="nav-section-link" href="#how">如何工作</a>
+      <a href="help.html" target="_blank" rel="noopener">在开始之前</a>
+      <a href="feedback.html" target="_blank" rel="noopener">订单与反馈</a>
       <a class="nav-cta" href="#studio">开始创作</a>
     </nav>
   </header>
@@ -456,7 +452,7 @@
             <button class="button button-primary" id="payButton" type="button" disabled>请先生成作品</button>
             <p class="pay-note" id="paymentNote">生成后可购买高清作品。</p>
           </div>
-          <div class="secondary-actions"><button id="changeStyle" type="button">重新选风格</button><button id="startAgain" type="button">再做一张</button></div>
+          <div class="secondary-actions"><button id="changeStyle" type="button">重新选风格</button><button id="startAgain" type="button">再做一张</button><a href="feedback.html" target="_blank" rel="noopener">订单与反馈</a></div>
         </div>
       </div>
     </section>
@@ -472,15 +468,6 @@
       </div>
     </section>
 
-    <section class="shell faq-section" aria-labelledby="faq-title">
-      <div><span class="section-index">A FEW NOTES</span><h2 id="faq-title">在开始之前</h2></div>
-      <div>
-        <details><summary>这个页面会真的生成我的宠物图片吗？</summary><p>配置绘图服务后会根据你上传的照片生成新作品。绘图服务未配置时会明确提示，不会把风格样图冒充你的作品。</p></details>
-        <details><summary>我的照片会被上传吗？</summary><p>选图时只在浏览器预览。点击生成后，照片会上传到画室服务端做内容审核，通过后才发送给豆包绘图。</p></details>
-        <details><summary>什么样的照片效果更好？</summary><p>建议使用光线均匀、五官清晰、双耳完整入镜的照片。避免严重背光、遮挡面部和过度模糊，单一宠物主体更容易保持稳定。</p></details>
-        <details><summary>如何购买高清图？</summary><p id="paymentFaq">已生成的作品可购买高清图。免费额度用完后，付费生成已包含高清下载。</p></details>
-      </div>
-    </section>
   </main>
 
   <footer><div class="shell footer-inner"><span>毛孩子画室 · PAWTRAIT STUDIO</span><span>风格展示图为样图</span></div></footer>
@@ -491,6 +478,7 @@
       <div class="checkout-price"><span id="checkoutPriceLabel">订单金额</span><strong id="checkoutPrice"></strong></div>
       <div class="pay-method"><span class="alipay-mark" aria-hidden="true">支</span><div><strong>支付宝</strong><small>AIPay · AI 网页应用收款</small></div><span class="pay-radio" aria-hidden="true"></span></div>
       <p class="checkout-warning" id="checkoutWarning"></p>
+      <p class="checkout-warning">AI 宠物肖像定制 · 在线交付高清 PNG。已按约定交付的作品不适用七日无理由退货。交付异常可提交反馈。</p>
       <button class="button button-primary" id="demoOrder" type="button">去付款</button>
     </div>
   </dialog>
@@ -502,6 +490,8 @@
 
   <script src="masterpieces.js"></script>
   <script>
+    if (location.hash === '#feedback') location.replace('feedback.html');
+
     const petBotLooks = [
       ['original', '原色特写', '保留毛色分区，突出宽额与耳形'],
       ['tilt', '歪头特写', '倾斜近景，保留耳位与脸颊轮廓'],

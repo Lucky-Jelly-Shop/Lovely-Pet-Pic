@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>订单与反馈 · 毛孩子画室</title>
+  <link rel="icon" href="favicon.png?v=transparent-1">
+  <link rel="stylesheet" href="support.css">
+</head>
+<body>
+  <header class="shell topbar"><a class="brand" href="./">毛孩子画室</a><a href="help.html">在开始之前</a></header>
+  <main class="shell">
+    <h1>订单与反馈</h1>
+    <form class="panel feedback-form" id="feedbackForm" method="post" action="/api/feedback">
+      <label>联系邮箱<input name="email" type="email" required maxlength="254" autocomplete="email" aria-describedby="feedbackPrivacy"></label>
+      <label>意见或问题<textarea name="message" required rows="5" maxlength="1000" placeholder="如与订单有关，可附上商户订单号。"></textarea></label>
+      <label class="feedback-check" aria-hidden="true">网站<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="fine-print" id="feedbackPrivacy">邮箱仅用于联系你处理这条反馈。请勿填写密码、验证码或支付凭证。</p>
+      <button type="submit">提交留言</button>
+      <p id="feedbackStatus" role="status"></p>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById('feedbackForm');
+    const button = form.querySelector('button[type="submit"]');
+    const status = document.getElementById('feedbackStatus');
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      button.disabled = true;
+      status.textContent = '正在提交…';
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          status.textContent = data.error || '暂时无法提交，请稍后再试。';
+          return;
+        }
+        form.reset();
+        status.textContent = `已收到留言。反馈编号 ${data.id}`;
+      } catch {
+        status.textContent = '暂时无法提交，请稍后再试。';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
